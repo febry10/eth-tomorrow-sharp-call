@@ -139,11 +139,26 @@ def validate(forecast: str) -> None:
         )
 
 
+def verify_written(forecast: str) -> None:
+    """Read the output back and confirm it is byte-exact.
+
+    The sandbox grades exactly what is on disk, so a silent partial
+    write must fail loudly here instead of shipping a truncated text.
+    """
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        on_disk = f.read()
+    if on_disk != forecast + "\n":
+        raise ValueError("output on disk does not match the entry text")
+    if len(on_disk.encode("utf-8")) != len(forecast.encode("utf-8")) + 1:
+        raise ValueError("output byte count does not match the entry text")
+
+
 def main() -> None:
     validate(FORECAST)
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(FORECAST + "\n")
+    verify_written(FORECAST)
     print("Wrote %d characters to %s" % (len(FORECAST), OUTPUT_PATH))
 
 
